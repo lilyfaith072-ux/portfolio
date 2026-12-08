@@ -118,7 +118,7 @@ if (assigned !== imgs.length) throw new Error(`brand map covers ${assigned} of $
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const img = (im, cls = '', lazy = true) => `<img src="/${im.file}" alt="${esc(im.alt)}" width="${im.w}" height="${im.h}"${lazy ? ' loading="lazy"' : ''} decoding="async"${cls ? ` class="${cls}"` : ''}>`;
 
-const NAV = [['Home', '/'], ['Work', '/work/'], ['About', '/about/']];
+const NAV = [['Work', '/#work'], ['Services', '/#services'], ['About', '/#about'], ['Process', '/#process']];
 const head = (title, desc, path = '/') => `<!doctype html>
 <html lang="en">
 <head>
@@ -130,10 +130,10 @@ const head = (title, desc, path = '/') => `<!doctype html>
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:image" content="/${imgs[BRANDS[4].cover].file}">
-<meta name="theme-color" content="#1E1E22">
+<meta name="theme-color" content="#0C0C12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -144,14 +144,14 @@ const header = (cur) => `<header class="bar">
     ${NAV.map(([t, h]) => `<a href="${h}"${cur === h ? ' aria-current="page"' : ''}>${t}</a>`).join('\n    ')}
   </nav>
   <a class="bar-name" href="/">Lilyfaith Wangari</a>
-  <a class="bar-cta" href="/contact/"${cur === '/contact/' ? ' aria-current="page"' : ''}>Contact</a>
+  <a class="bar-cta" href="/#contact">Contact</a>
 </header>
 `;
 const footer = () => `<footer class="foot">
   <div class="foot-in">
     <p class="foot-name">Lilyfaith Wangari</p>
     <p class="foot-sub">Designer, social media manager and junior developer in Nairobi, Kenya.</p>
-    <nav aria-label="Footer"><a href="/work/">Work</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav>
+    <nav aria-label="Footer"><a href="/#work">Work</a><a href="/#services">Services</a><a href="/#about">About</a><a href="/#faq">FAQ</a><a href="/#contact">Contact</a></nav>
     <p class="foot-links"><a href="mailto:${EMAIL}">${EMAIL}</a><a href="${WA}" target="_blank" rel="noopener">WhatsApp</a></p>
     <p class="foot-copy">&copy; <span id="yr">2026</span> Lilyfaith Wangari</p>
   </div>
@@ -171,7 +171,7 @@ const cta = (h = 'Have a project or a role in mind?', p = 'Tell me what you need
   <p>${p}</p>
   <a class="btn" href="/contact/">Tell me about it</a>
 </section>`;
-const tile = (im, group) => `<a class="tile" href="/${im.file}" data-zoom="${group}" data-brand="${brandOf[im.i].slug}" aria-label="View: ${esc(im.alt)}">${img(im)}</a>`;
+const tile = (im, group, lazy = true) => `<a class="tile" href="/${im.file}" data-zoom="${group}" data-brand="${brandOf[im.i].slug}" aria-label="View: ${esc(im.alt)}">${img(im, '', lazy)}</a>`;
 
 const write = (rel, html) => {
   const f = path.join(ROOT, rel);
@@ -179,61 +179,180 @@ const write = (rel, html) => {
   fs.writeFileSync(f, html);
 };
 
-// ---------- HOME ----------
-const carousel = BRANDS.map(b => `<article class="slide">
-    <a href="/work/${b.slug}/" class="slide-img" tabindex="-1" aria-hidden="true">${img(imgs[b.cover], '', false)}</a>
-    <h3><a href="/work/${b.slug}/">${esc(b.short)}</a></h3>
-    <p class="tags">${b.tags.join(' &middot; ')}</p>
-    <a class="btn ghost light" href="/work/${b.slug}/">Learn more<span class="sr"> about ${esc(b.short)}</span></a>
-  </article>`).join('\n  ');
+// ---------- SHARED SECTIONS ----------
+const HELLO = `<div class="hello" aria-hidden="true"><svg viewBox="0 0 200 200"><path d="M100 8c14 0 22 14 34 20 13 7 30 2 38 14 8 12-1 27 2 41 3 14 18 24 16 38-2 14-19 19-27 30-8 11-6 29-18 36-12 6-26-5-40-6s-28 11-40 5c-12-7-9-25-17-36-8-11-25-16-27-30-2-14 13-24 16-38 3-14-6-29 2-41 8-12 25-7 38-14C78 22 86 8 100 8z" fill="currentColor"/></svg><span>Hello!</span></div>`;
 
-const toolkit = [
-  ['Design', 'Social media posts, posters, ads, product posts and seasonal campaigns that match each brand. I work mainly in Canva and build repeatable templates so a whole feed looks consistent.'],
-  ['Social media', 'Content planning around real moments (holidays, national days, product launches), campaign posts with one clear call to action, and competitor research to see what is already working.'],
-  ['Web and code', 'Websites written in HTML, CSS, JavaScript and PHP, with Laravel and databases for bigger builds. I write code by hand and use AI to move faster.'],
-  ['AI and automation', 'AI tools for coding, debugging, research and content, plus automations and AI agents that take repetitive tasks off someone\'s plate.'],
+const SERVICES = [
+  ['Social media management', 'Posts with a purpose. I plan content around real moments and give every post one clear thing for people to do.', ['Content planning', 'Campaign posts', 'Holiday and national-day content', 'Competitor research']],
+  ['Graphic design', 'Designs that look professional and fit each brand. I build templates so a whole feed looks like it came from one hand.', ['Social media graphics', 'Posters and banners', 'Product posts', 'Ad creatives']],
+  ['Web development', 'Websites and pages written by hand, then improved with AI tools where they save time.', ['HTML, CSS and JavaScript', 'PHP and Laravel', 'Databases', 'Responsive pages']],
+  ['AI and automation', 'Using AI where it genuinely saves hours, and building automations that take repetitive work off your plate.', ['AI-assisted coding and debugging', 'Research and content with AI', 'Automations', 'AI agents']],
+  ['Digital marketing support', 'The groundwork that makes the posts work: knowing the market, the competitors and the offer.', ['Market and competitor research', 'Promotion planning', 'Brand positioning support', 'Landing page visuals']],
+  ['Event and awards support', 'Hands-on coordination that keeps people informed and turning up.', ['Nominee communication', 'Stakeholder engagement', 'Attendance follow-ups', 'Event coordination']],
 ];
+const STATS = [[imgs.length, 'Designs in this portfolio'], [BRANDS.length + OTHERS.length, 'Brands designed for'], [BRANDS.length, 'Case studies'], [4, 'Skill areas']];
+const STEPS = [
+  ['Understand the job', 'Who is this for, what should they do next, and what does the brand already look like?'],
+  ['Plan the content', 'Pick the format, set up the layout or template and decide the one call to action.'],
+  ['Design or build it', 'Make it in Canva or in code. AI tools help me draft and debug faster.'],
+  ['Check and deliver', 'Review it against the brand, test it, fix what is off and hand over the files.'],
+];
+const FAQ = [
+  ['What can you help with?', 'Social media content and campaigns, brand graphics (posts, posters, ads), small websites and landing pages, and automations that save time.'],
+  ['What do I need to send to get started?', 'The brand name, your logo and colours if you have them, what you want people to do, and when you need it. A short message is enough.'],
+  ['Which tools do you use?', 'Canva for design; HTML, CSS, JavaScript, PHP and Laravel for the web; AI tools for coding, research and content.'],
+  ['Where are you based?', 'Nairobi, Kenya. The quickest way to reach me is WhatsApp or email.'],
+];
+const BRAND_LINKS = [
+  ...BRANDS.map(b => `<a class="chip" href="/work/${b.slug}/">${esc(b.name.replace(/ \(.*\)/, ''))}</a>`),
+  '<span class="chip">Oraventino</span>', '<span class="chip">My Leader Kenya</span>', '<span class="chip">Kelst Travel</span>',
+].join('\n    ');
+
+const aboutTabs = () => `<div class="tabs" role="tablist" aria-label="About me">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true">My story</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">How I work</button>
+      <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Background</button>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1" class="panel">
+      <p>I'm Lilyfaith Wangari, a designer, social media manager and junior developer in Nairobi. I studied Computer Science at Kiambu National Polytechnic (diploma, 2023 to 2026) and spent that time designing graphics and building websites alongside my classes.</p>
+      <p>In September 2026 I joined Oracom Group, where I now make social media content, posters, ads and web pages for several brands at once: a wellness center, a hosting company, a digital marketing agency, a product marketplace and more.</p>
+      <p>I like work where creative and technical skills meet. A good post needs a clear idea, a good layout and a plan for where it goes. A good website needs the same, plus code that works.</p>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" class="panel" hidden>
+      <p>I start with the job: who is this for, what should they do next, and what does the brand already look like. Then I design, check it against the brand and ship it.</p>
+      <p>I use AI tools every day for coding, debugging, research and content. I treat what they produce as a first draft and review it before it goes anywhere.</p>
+      <p>I keep work consistent by building templates, so a whole feed or website looks like it came from one hand, and by writing the call to action first so every post has a purpose.</p>
+    </div>
+    <div role="tabpanel" id="p3" aria-labelledby="t3" class="panel" hidden>
+      <ol class="path">
+        <li><span class="when">Sept 2026 to now</span><div><h3>Oracom Group, Nairobi</h3><p>Digital marketing, graphic design and web development. Social content and promotions for ODS Viral, Orawebhost and other brands. Support for the Digitally Fit Awards. Website features in HTML, CSS, JavaScript, PHP and Laravel.</p></div></li>
+        <li><span class="when">2023 to 2026</span><div><h3>Diploma in Computer Science</h3><p>Kiambu National Polytechnic.</p></div></li>
+        <li><span class="when">Ongoing</span><div><h3>Learning</h3><p>Certificate in AI for Business Professionals. Certificate in AI for Beginners. Free Google and AWS training courses.</p></div></li>
+      </ol>
+    </div>`;
+
+const skillsGrid = () => `<div class="skill-grid">
+    <div><h3>Design</h3><ul><li>Canva</li><li>Social media graphics</li><li>Posters and banners</li><li>Product posts</li></ul></div>
+    <div><h3>Social media</h3><ul><li>Content planning</li><li>Campaign posts</li><li>Competitor research</li><li>Brand voice</li></ul></div>
+    <div><h3>Web and code</h3><ul><li>HTML and CSS</li><li>JavaScript</li><li>PHP and Laravel</li><li>Databases</li></ul></div>
+    <div><h3>AI and automation</h3><ul><li>AI-assisted coding</li><li>Research and content with AI</li><li>Automations</li><li>AI agents</li></ul></div>
+  </div>`;
+
+const contactBlock = () => `<div class="contact-grid">
+  <form id="cform" class="form" novalidate>
+    <label>Your name<input name="name" autocomplete="name" required></label>
+    <label>Your email<input name="email" type="email" autocomplete="email" required></label>
+    <label>What do you need?<textarea name="msg" rows="6" required></textarea></label>
+    <button class="btn" type="submit">Send message</button>
+    <p class="form-note" id="fnote" role="status">This opens your email app with the message ready to send.</p>
+  </form>
+  <div class="reach">
+    <h3>Or reach me directly</h3>
+    <p><a href="mailto:${EMAIL}">${EMAIL}</a></p>
+    <p><a href="${WA}" target="_blank" rel="noopener">WhatsApp ${PHONE}</a></p>
+    <p><a href="tel:+254115329634">${PHONE}</a></p>
+    <p class="muted">Nairobi, Kenya</p>
+  </div>
+</div>`;
+
+// ---------- HOME ----------
+const FEATURED = [...BRANDS.flatMap(b => b.ids.slice(0, 2)), 33, 2];
+const homeTiles = FEATURED.map(i => tile(imgs[i], 'home', false)).join('\n    ');
+const filterBtns = ['All', ...BRANDS.map(b => b.short), 'Other brands'];
+const filterSlug = ['all', ...BRANDS.map(b => b.slug), 'other'];
+const filterBar = `<div class="filters" id="filters" role="group" aria-label="Filter by brand">
+    ${filterBtns.map((t, i) => `<button type="button" data-f="${filterSlug[i]}" aria-pressed="${i === 0}">${esc(t)}</button>`).join('\n    ')}
+  </div>`;
 
 write('index.html', head('Lilyfaith Wangari | Designer, social media manager and junior developer in Nairobi', 'Lilyfaith Wangari designs brand visuals, runs social media and builds websites. Based in Nairobi, Kenya, available for work.') + header('/') + `<main id="main">
-<section class="intro">
-  <h1>Lilyfaith Wangari is a designer, social media manager &amp; junior developer based in Nairobi.</h1>
-</section>
-
-<section class="dark band" aria-labelledby="sel">
-  <h2 id="sel">Selected Work</h2>
-  <p class="band-p">Brand campaigns, product posts and promotions I have designed. Each project has its own page.</p>
-  <div class="carousel-wrap">
-    <button class="car-btn prev" aria-label="Scroll work left">&#8592;</button>
-    <div class="carousel" id="carousel" tabindex="0" aria-label="Selected projects">
-  ${carousel}
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Lilyfaith Wangari</h1>
+    <p class="role">Designer, Social Media Manager &amp; Junior Developer</p>
+    <p class="lead">I help brands look professional and get noticed: posts that have a plan behind them, graphics that match the brand, and websites that work. I use AI tools to move faster and still write code by hand. Based in Nairobi, available for work.</p>
+    <div class="actions">
+      <a class="btn" href="#work">See the work</a>
+      <a class="btn ghost" href="#contact">Start a conversation</a>
     </div>
-    <button class="car-btn next" aria-label="Scroll work right">&#8594;</button>
   </div>
-  <p class="band-more"><a class="link-light" href="/work/">See all ${imgs.length} designs</a></p>
-</section>
-
-<section class="toolkit" aria-labelledby="tk">
-  <div class="tk-copy">
-    <h2 id="tk">My Creative Toolkit</h2>
-    <p>I wear a few hats. Sometimes I am the designer, sometimes the social media manager, sometimes the person building the page. Usually it is a mix of all three.</p>
-    <a class="btn ghost" href="/contact/">Let's connect</a>
-  </div>
-  <div class="tk-list">
-    ${toolkit.map(([t, d]) => `<details><summary>${t}</summary><p>${d}</p></details>`).join('\n    ')}
+  <div class="collage" aria-hidden="true">
+    ${img(imgs[17], 'c1', false)}${img(imgs[0], 'c2', false)}${img(imgs[28], 'c3', false)}
   </div>
 </section>
 
-<section class="human" aria-labelledby="hb">
-  <div class="human-copy">
-    <h2 id="hb">The Human Behind the Screen</h2>
-    <p>Hi, I'm Lilyfaith, a Computer Science graduate who has been designing graphics and building websites alongside my studies. Since September 2026 I have been doing it for real at Oracom Group, making posts, posters and web pages for several brands at once.</p>
-    <p>I like the place where creative and technical work meet: a campaign that looks good and has a plan behind it, or a page that is both well designed and well built.</p>
-    <a class="btn ghost" href="/about/">More about me</a>
-  </div>
-  <div class="hello" aria-hidden="true"><svg viewBox="0 0 200 200"><path d="M100 8c14 0 22 14 34 20 13 7 30 2 38 14 8 12-1 27 2 41 3 14 18 24 16 38-2 14-19 19-27 30-8 11-6 29-18 36-12 6-26-5-40-6s-28 11-40 5c-12-7-9-25-17-36-8-11-25-16-27-30-2-14 13-24 16-38 3-14-6-29 2-41 8-12 25-7 38-14C78 22 86 8 100 8z" fill="currentColor"/></svg><span>Hello!</span></div>
+<section class="stats" aria-label="At a glance">
+  ${STATS.map(([n, l]) => `<div><strong>${n}</strong><span>${l}</span></div>`).join('\n  ')}
 </section>
 
-${cta()}
+<section id="work" class="sec" aria-labelledby="wk">
+  <h2 id="wk">Selected <span class="hl">Work</span></h2>
+  <p class="sub">Brand campaigns, product posts and promotions I have designed. Filter by brand, or open a brand to read how the work came together.</p>
+  ${filterBar}
+  <div class="gallery" id="gallery">
+    ${homeTiles}
+  </div>
+  <p class="more"><a class="btn ghost" href="/work/">See all ${imgs.length} designs</a></p>
+</section>
+
+<section id="services" class="sec" aria-labelledby="sv">
+  <h2 id="sv">What <span class="hl">I do</span></h2>
+  <p class="sub">Most people need the whole chain: an idea, a design and a place to publish it. Here is what I can take on, and what is inside each one.</p>
+  <div class="svc-grid">
+    ${SERVICES.map(([t, d, li]) => `<article class="svc"><h3>${t}</h3><p>${d}</p><ul>${li.map(x => `<li>${x}</li>`).join('')}</ul></article>`).join('\n    ')}
+  </div>
+  <div class="nudge">
+    <div><h3>Not sure where you fit?</h3><p>Most projects start with a conversation, not a package. Tell me what you are trying to do and we will work out what you need.</p></div>
+    <a class="btn" href="#contact">Start a conversation</a>
+  </div>
+</section>
+
+<section id="about" class="sec about" aria-labelledby="ab">
+  <h2 id="ab">About <span class="hl">me</span></h2>
+  <div class="about-grid">
+    <aside class="about-card">
+      ${HELLO}
+      <h3>Lilyfaith Wangari</h3>
+      <p class="role small">Designer, Social Media Manager &amp; Junior Developer</p>
+      <p class="muted">Nairobi, Kenya</p>
+    </aside>
+    <div class="about-main">
+      ${aboutTabs()}
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="br">
+  <h2 id="br">Brands I have <span class="hl">designed for</span></h2>
+  <p class="sub">Brands I make content for at Oracom Group.</p>
+  <div class="chips">
+    ${BRAND_LINKS}
+  </div>
+</section>
+
+<section id="process" class="sec" aria-labelledby="pr">
+  <h2 id="pr">How I <span class="hl">work</span></h2>
+  <ol class="steps">
+    ${STEPS.map(([t, d], i) => `<li><span class="n">${i + 1}</span><div><h3>${t}</h3><p>${d}</p></div></li>`).join('\n    ')}
+  </ol>
+</section>
+
+<section id="skills" class="sec" aria-labelledby="sk">
+  <h2 id="sk">Tools and <span class="hl">skills</span></h2>
+  ${skillsGrid()}
+</section>
+
+<section id="faq" class="sec narrow" aria-labelledby="fq">
+  <h2 id="fq">Common <span class="hl">questions</span></h2>
+  <div class="faq">
+    ${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n    ')}
+  </div>
+</section>
+
+<section id="contact" class="sec contact" aria-labelledby="ct">
+  <h2 id="ct">Let's <span class="hl">talk</span></h2>
+  <p class="sub">Have a project, or a role you think I would fit? Send a message. You do not need a polished brief.</p>
+  ${contactBlock()}
+</section>
 </main>
 ` + footer());
 
@@ -244,21 +363,17 @@ const brandCards = BRANDS.map(b => `<article class="pcard">
     <p class="tags">${b.tags.join(' &middot; ')}</p>
     <p class="pcard-n">${b.ids.length} designs</p>
   </article>`).join('\n  ');
-const filterBtns = ['All', ...BRANDS.map(b => b.short), 'Other brands'];
-const filterSlug = ['all', ...BRANDS.map(b => b.slug), 'other'];
 write('work/index.html', head('Work | Lilyfaith Wangari', `${imgs.length} brand designs and campaigns by Lilyfaith Wangari: social media posts, posters and promotions.`) + header('/work/') + `<main id="main">
 <section class="page-head">
-  <h1>Selected Work</h1>
+  <h1>Selected <span class="hl">Work</span></h1>
   <p>Branding, campaigns, product posts and promotions for brands I work with at Oracom Group. Every project starts with a different job to do, which is why I like this work.</p>
 </section>
 <section class="projects" aria-label="Projects">
   ${brandCards}
 </section>
-<section class="all" aria-labelledby="allh">
-  <h2 id="allh">All ${imgs.length} designs</h2>
-  <div class="filters" id="filters" role="group" aria-label="Filter by brand">
-    ${filterBtns.map((t, i) => `<button type="button" data-f="${filterSlug[i]}" aria-pressed="${i === 0}">${esc(t)}</button>`).join('\n    ')}
-  </div>
+<section class="sec" aria-labelledby="allh">
+  <h2 id="allh">All ${imgs.length} <span class="hl">designs</span></h2>
+  ${filterBar}
   <div class="gallery" id="gallery">
     ${imgs.map(im => tile(im, 'all')).join('\n    ')}
   </div>
@@ -282,7 +397,7 @@ BRANDS.forEach((b, bi) => {
   </header>
   <div class="case-hero">${img(imgs[b.cover], '', false)}</div>
   <div class="case-body">
-    <p class="lead">${esc(b.intro)}</p>
+    <p class="lead-serif">${esc(b.intro)}</p>
     <h2>What I made</h2>
     <ul class="made">${b.made.map(m => `<li>${esc(m)}</li>`).join('')}</ul>
     <p>${esc(b.note)}</p>
@@ -302,75 +417,22 @@ ${cta()}
 ` + footer());
 });
 
-// ---------- ABOUT ----------
+// ---------- ABOUT / CONTACT (kept so older links still work) ----------
 write('about/index.html', head('About | Lilyfaith Wangari', 'Lilyfaith Wangari is a Computer Science graduate and designer, social media manager and junior developer working at Oracom Group in Nairobi.') + header('/about/') + `<main id="main">
-<section class="page-head">
-  <h1>Who is Lilyfaith?</h1>
-</section>
-<section class="about-grid">
-  <div class="about-side">
-    <div class="hello big" aria-hidden="true"><svg viewBox="0 0 200 200"><path d="M100 8c14 0 22 14 34 20 13 7 30 2 38 14 8 12-1 27 2 41 3 14 18 24 16 38-2 14-19 19-27 30-8 11-6 29-18 36-12 6-26-5-40-6s-28 11-40 5c-12-7-9-25-17-36-8-11-25-16-27-30-2-14 13-24 16-38 3-14-6-29 2-41 8-12 25-7 38-14C78 22 86 8 100 8z" fill="currentColor"/></svg><span>Hello!</span></div>
-  </div>
-  <div class="about-main">
-    <div class="tabs" role="tablist" aria-label="About me">
-      <button role="tab" id="t1" aria-controls="p1" aria-selected="true">My story</button>
-      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">How I work</button>
-      <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Background</button>
-    </div>
-    <div role="tabpanel" id="p1" aria-labelledby="t1" class="panel">
-      <p>I'm Lilyfaith Wangari, a designer, social media manager and junior developer in Nairobi. I studied Computer Science at Kiambu National Polytechnic (diploma, 2023 to 2026) and spent that time designing graphics and building websites alongside my classes.</p>
-      <p>In September 2026 I joined Oracom Group, where I now make social media content, posters, ads and web pages for several brands at once: a wellness center, a hosting company, a digital marketing agency, a product marketplace and more.</p>
-      <p>I like work where creative and technical skills meet. A good post needs a clear idea, a good layout and a plan for where it goes. A good website needs the same, plus code that works.</p>
-    </div>
-    <div role="tabpanel" id="p2" aria-labelledby="t2" class="panel" hidden>
-      <p>I start with the job: who is this for, what should they do next, and what does the brand already look like. Then I design, check it against the brand and ship it.</p>
-      <p>I use AI tools every day for coding, debugging, research and content. I treat what they produce as a first draft and review it before it goes anywhere.</p>
-      <p>I keep my work consistent by building templates, so a whole feed or website looks like it came from one hand, and by writing the call to action first so every post has a purpose.</p>
-    </div>
-    <div role="tabpanel" id="p3" aria-labelledby="t3" class="panel" hidden>
-      <ol class="path">
-        <li><span class="when">Sept 2026 to now</span><div><h3>Oracom Group, Nairobi</h3><p>Digital marketing, graphic design and web development. Social content and promotions for ODS Viral, Orawebhost and other brands. Support for the Digitally Fit Awards. Website features in HTML, CSS, JavaScript, PHP and Laravel.</p></div></li>
-        <li><span class="when">2023 to 2026</span><div><h3>Diploma in Computer Science</h3><p>Kiambu National Polytechnic.</p></div></li>
-        <li><span class="when">Ongoing</span><div><h3>Learning</h3><p>Certificate in AI for Business Professionals. Certificate in AI for Beginners. Free Google and AWS training courses.</p></div></li>
-      </ol>
-    </div>
+<section class="page-head"><h1>About <span class="hl">me</span></h1></section>
+<section class="sec about" style="padding-top:0">
+  <div class="about-grid">
+    <aside class="about-card">${HELLO}<h3>Lilyfaith Wangari</h3><p class="role small">Designer, Social Media Manager &amp; Junior Developer</p><p class="muted">Nairobi, Kenya</p></aside>
+    <div class="about-main">${aboutTabs()}</div>
   </div>
 </section>
-<section class="skills" aria-labelledby="sk">
-  <h2 id="sk">Tools and skills</h2>
-  <div class="skill-grid">
-    <div><h3>Design</h3><ul><li>Canva</li><li>Social media graphics</li><li>Posters and banners</li><li>Product posts</li></ul></div>
-    <div><h3>Social media</h3><ul><li>Content planning</li><li>Campaign posts</li><li>Competitor research</li><li>Brand voice</li></ul></div>
-    <div><h3>Web and code</h3><ul><li>HTML and CSS</li><li>JavaScript</li><li>PHP and Laravel</li><li>Databases</li></ul></div>
-    <div><h3>AI and automation</h3><ul><li>AI-assisted coding</li><li>Research and content with AI</li><li>Automations</li><li>AI agents</li></ul></div>
-  </div>
-</section>
+<section class="sec"><h2>Tools and <span class="hl">skills</span></h2>${skillsGrid()}</section>
 ${cta()}
 </main>
 ` + footer());
-
-// ---------- CONTACT ----------
 write('contact/index.html', head('Contact | Lilyfaith Wangari', 'Get in touch with Lilyfaith Wangari for design, social media or web development work. Nairobi, Kenya.') + header('/contact/') + `<main id="main">
-<section class="page-head">
-  <h1>Let's work together.</h1>
-  <p>Have a project that needs a creative brain, a role to discuss, or an idea that is somewhere between "what if" and "how do we make this"? Send a message. You do not need a polished brief.</p>
-</section>
-<section class="contact-grid">
-  <form id="cform" class="form" novalidate>
-    <label>Your name<input name="name" autocomplete="name" required></label>
-    <label>Your email<input name="email" type="email" autocomplete="email" required></label>
-    <label>What do you need?<textarea name="msg" rows="6" required></textarea></label>
-    <button class="btn" type="submit">Send message</button>
-    <p class="form-note" id="fnote" role="status">This opens your email app with the message ready to send.</p>
-  </form>
-  <div class="reach">
-    <h2>Or reach me directly</h2>
-    <p><a href="mailto:${EMAIL}">${EMAIL}</a></p>
-    <p><a href="${WA}" target="_blank" rel="noopener">WhatsApp ${PHONE}</a></p>
-    <p><a href="tel:+254115329634">${PHONE}</a></p>
-    <p class="muted">Nairobi, Kenya</p>
-  </div>
-</section>
+<section class="page-head"><h1>Let's <span class="hl">talk</span></h1><p>Have a project, or a role you think I would fit? Send a message. You do not need a polished brief.</p></section>
+<section class="sec" style="padding-top:0">${contactBlock()}</section>
 </main>
 ` + footer());
 
