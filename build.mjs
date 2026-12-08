@@ -116,10 +116,16 @@ if (assigned !== imgs.length) throw new Error(`brand map covers ${assigned} of $
 
 // ---------- helpers ----------
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const img = (im, cls = '', lazy = true) => `<img src="/${im.file}" alt="${esc(im.alt)}" width="${im.w}" height="${im.h}"${lazy ? ' loading="lazy"' : ''} decoding="async"${cls ? ` class="${cls}"` : ''}>`;
+const SITE = 'https://lilyfaith.vercel.app';
+// Small 520px version for grids, cards and the hero; `full` gives the original (case-study hero only).
+const img = (im, cls = '', lazy = true, full = false) => {
+  const src = full ? im.file : im.file.replace('assets/work/', 'assets/thumb/');
+  const w = full ? im.w : 520, h = full ? im.h : Math.round(im.h * 520 / im.w);
+  return `<img src="/${src}" alt="${esc(im.alt)}" width="${w}" height="${h}"${lazy ? ' loading="lazy"' : ''} decoding="async"${cls ? ` class="${cls}"` : ''}>`;
+};
 
 const NAV = [['Work', '/#work'], ['Services', '/#services'], ['About', '/#about'], ['Process', '/#process']];
-const head = (title, desc, path = '/') => `<!doctype html>
+const head = (title, desc, path = '/', ogImg = 'assets/lilyfaith.jpg') => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -129,7 +135,10 @@ const head = (title, desc, path = '/') => `<!doctype html>
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="/${imgs[BRANDS[4].cover].file}">
+<meta property="og:url" content="${SITE}${path}">
+<meta property="og:image" content="${SITE}/${ogImg}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${SITE}${path}">
 <meta name="theme-color" content="#0C0C12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -257,7 +266,7 @@ const contactBlock = () => `<div class="contact-grid">
 
 // ---------- HOME ----------
 const FEATURED = [...BRANDS.flatMap(b => b.ids.slice(0, 2)), 33, 2];
-const homeTiles = FEATURED.map(i => tile(imgs[i], 'home', false)).join('\n    ');
+const homeTiles = FEATURED.map((i, n) => tile(imgs[i], 'home', n >= 4)).join('\n    ');
 const filterBtns = ['All', ...BRANDS.map(b => b.short), 'Other brands'];
 const filterSlug = ['all', ...BRANDS.map(b => b.slug), 'other'];
 const filterBar = `<div class="filters" id="filters" role="group" aria-label="Filter by brand">
@@ -363,7 +372,7 @@ const brandCards = BRANDS.map(b => `<article class="pcard">
     <p class="tags">${b.tags.join(' &middot; ')}</p>
     <p class="pcard-n">${b.ids.length} designs</p>
   </article>`).join('\n  ');
-write('work/index.html', head('Work | Lilyfaith Wangari', `${imgs.length} brand designs and campaigns by Lilyfaith Wangari: social media posts, posters and promotions.`) + header('/work/') + `<main id="main">
+write('work/index.html', head('Work | Lilyfaith Wangari', `${imgs.length} brand designs and campaigns by Lilyfaith Wangari: social media posts, posters and promotions.`, '/work/') + header('/work/') + `<main id="main">
 <section class="page-head">
   <h1>Selected <span class="hl">Work</span></h1>
   <p>Branding, campaigns, product posts and promotions for brands I work with at Oracom Group. Every project starts with a different job to do, which is why I like this work.</p>
@@ -388,14 +397,14 @@ BRANDS.forEach((b, bi) => {
   const next = BRANDS[(bi + 1) % BRANDS.length];
   const prev = BRANDS[(bi + BRANDS.length - 1) % BRANDS.length];
   const pieces = b.ids.map(i => imgs[i]);
-  write(`work/${b.slug}/index.html`, head(`${b.name} | Lilyfaith Wangari`, `${b.name}: ${b.tags.join(', ')}. ${b.intro}`) + header('/work/') + `<main id="main">
+  write(`work/${b.slug}/index.html`, head(`${b.name} | Lilyfaith Wangari`, `${b.name}: ${b.tags.join(', ')}. ${b.intro}`, `/work/${b.slug}/`, imgs[b.cover].file) + header('/work/') + `<main id="main">
 <article class="case">
   <header class="case-head">
     <p class="crumb"><a href="/work/">&larr; All work</a></p>
     <h1>${esc(b.name)}</h1>
     <p class="tags big">${b.tags.join(' &middot; ')}</p>
   </header>
-  <div class="case-hero">${img(imgs[b.cover], '', false)}</div>
+  <div class="case-hero">${img(imgs[b.cover], '', false, true)}</div>
   <div class="case-body">
     <p class="lead-serif">${esc(b.intro)}</p>
     <h2>What I made</h2>
@@ -418,7 +427,7 @@ ${cta()}
 });
 
 // ---------- ABOUT / CONTACT (kept so older links still work) ----------
-write('about/index.html', head('About | Lilyfaith Wangari', 'Lilyfaith Wangari is a Computer Science graduate and designer, social media manager and junior developer working at Oracom Group in Nairobi.') + header('/about/') + `<main id="main">
+write('about/index.html', head('About | Lilyfaith Wangari', 'Lilyfaith Wangari is a Computer Science graduate and designer, social media manager and junior developer working at Oracom Group in Nairobi.', '/about/') + header('/about/') + `<main id="main">
 <section class="page-head"><h1>About <span class="hl">me</span></h1></section>
 <section class="sec about" style="padding-top:0">
   <div class="about-grid">
@@ -430,7 +439,7 @@ write('about/index.html', head('About | Lilyfaith Wangari', 'Lilyfaith Wangari i
 ${cta()}
 </main>
 ` + footer());
-write('contact/index.html', head('Contact | Lilyfaith Wangari', 'Get in touch with Lilyfaith Wangari for design, social media or web development work. Nairobi, Kenya.') + header('/contact/') + `<main id="main">
+write('contact/index.html', head('Contact | Lilyfaith Wangari', 'Get in touch with Lilyfaith Wangari for design, social media or web development work. Nairobi, Kenya.', '/contact/') + header('/contact/') + `<main id="main">
 <section class="page-head"><h1>Let's <span class="hl">talk</span></h1><p>Have a project, or a role you think I would fit? Send a message. You do not need a polished brief.</p></section>
 <section class="sec" style="padding-top:0">${contactBlock()}</section>
 </main>
